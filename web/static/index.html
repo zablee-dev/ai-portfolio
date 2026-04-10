@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vision RPA Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="backdrop backdrop-a"></div>
+  <div class="backdrop backdrop-b"></div>
+  <main class="layout">
+    <section class="hero panel">
+      <div class="hero-copy">
+        <div class="eyebrow">Vision RPA Control Surface</div>
+        <h1>Operate browser workflows with visual confirmation at every step.</h1>
+        <p>Load jobs, monitor state transitions, approve manual recovery, and export aligned results from one local control plane.</p>
+        <div class="hero-tags">
+          <span>Vision-only automation</span>
+          <span>Real-time WebSocket telemetry</span>
+          <span>Manual override ready</span>
+        </div>
+      </div>
+      <div class="hero-status">
+        <div class="status-card">
+          <span class="status-label">Automation State</span>
+          <strong id="system_state">IDLE</strong>
+          <div class="status-pulse">
+            <span></span>
+            Live session
+          </div>
+        </div>
+        <div class="status-mini-grid">
+          <article>
+            <span>Total Inputs</span>
+            <strong id="total_inputs">0</strong>
+          </article>
+          <article>
+            <span>Completed</span>
+            <strong id="completed_automations">0</strong>
+          </article>
+          <article>
+            <span>Failed Steps</span>
+            <strong id="failed_steps">0</strong>
+          </article>
+          <article>
+            <span>Current Step</span>
+            <strong id="current_step">-</strong>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="stack">
+        <section class="panel form-panel">
+          <div class="section-head">
+            <div>
+              <div class="eyebrow">Configuration</div>
+              <h2>Run Setup</h2>
+            </div>
+            <p>Choose the target browser, select a workflow, and stage data before execution.</p>
+          </div>
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Browser</span>
+              <select id="browser"></select>
+            </label>
+            <label class="field">
+              <span>Workflow</span>
+              <select id="workflow"></select>
+            </label>
+          </div>
+
+          <div class="upload-card">
+            <div>
+              <h3>CSV Intake</h3>
+              <p>Drop a structured input file and bind it to the selected workflow.</p>
+            </div>
+            <div class="upload-row">
+              <input id="csvFile" type="file" accept=".csv" />
+              <button id="uploadCsv" class="secondary">Upload CSV</button>
+            </div>
+          </div>
+
+          <div class="manual-card">
+            <div>
+              <h3>Manual Input</h3>
+              <p>Append a single row directly from the dashboard for quick operator checks.</p>
+            </div>
+            <div class="manual-grid">
+              <input id="name" placeholder="Name" />
+              <input id="email" placeholder="Email" />
+              <input id="city" placeholder="City" />
+              <button id="addRow">Add Manual Row</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel action-panel">
+          <div class="section-head compact">
+            <div>
+              <div class="eyebrow">Control</div>
+              <h2>Operator Actions</h2>
+            </div>
+          </div>
+          <div class="button-row">
+            <button id="start" class="primary">Start Run</button>
+            <button id="pause" class="secondary">Pause</button>
+            <button id="resume" class="secondary">Resume</button>
+            <button id="override" class="danger">Manual Override</button>
+            <a class="download" href="/api/output" target="_blank">Download CSV</a>
+          </div>
+        </section>
+      </div>
+
+      <div class="stack">
+        <section class="panel metrics-panel">
+          <div class="section-head compact">
+            <div>
+              <div class="eyebrow">Monitoring</div>
+              <h2>Runtime Metrics</h2>
+            </div>
+            <p>Current workflow pressure and completion signals.</p>
+          </div>
+          <div class="stat-grid">
+            <article class="metric-card metric-accent">
+              <span>Total Inputs</span>
+              <strong id="total_inputs_shadow">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Completed</span>
+              <strong id="completed_automations_shadow">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Failed Steps</span>
+              <strong id="failed_steps_shadow">0</strong>
+            </article>
+            <article class="metric-card">
+              <span>Current Step</span>
+              <strong id="current_step_shadow">-</strong>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel terminal-panel">
+          <div class="section-head compact">
+            <div>
+              <div class="eyebrow">Telemetry</div>
+              <h2>Event Stream</h2>
+            </div>
+            <p>WebSocket event log for state changes, failures, and export notifications.</p>
+          </div>
+          <pre id="events" class="events"></pre>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

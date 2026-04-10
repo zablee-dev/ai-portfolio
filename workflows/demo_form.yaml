@@ -1,0 +1,149 @@
+id: demo_form
+name: Local Demo Form Workflow
+description: Launch a real installed browser, load the local demo form, fill fields, submit, and verify visually.
+target_url: http://127.0.0.1:8000/demo/form
+output_columns:
+  - result_status
+steps:
+  - id: launch_browser
+    template: []
+    action: launch_browser
+    timeout: 8
+    retry_count: 1
+    on_fail: pause
+  - id: focus_browser
+    template: []
+    action: focus_browser
+    timeout: 8
+    retry_count: 3
+    on_fail: pause
+    params:
+      title_keywords:
+        - demo vision
+        - bieu mau demo
+  - id: wait_form
+    template:
+      - demo-assets/name-label.png
+    verify_template:
+      - demo-assets/name-label.png
+    action: wait_for
+    timeout: 12
+    retry_count: 3
+    on_fail: pause
+    threshold: 0.64
+    params:
+      capture_fixed_roi: true
+      roi_padding:
+        expand_left: 48
+        expand_top: 120
+        expand_right: 960
+        expand_bottom: 520
+  - id: focus_before_name
+    template: []
+    action: focus_browser
+    timeout: 8
+    retry_count: 3
+    on_fail: pause
+    params:
+      title_keywords:
+        - demo vision
+        - bieu mau demo
+  - id: type_name
+    template:
+      - demo-assets/name-label.png
+    verify_template:
+      - demo-assets/name-ready.png
+    action: type
+    input_value: name
+    timeout: 8
+    retry_count: 3
+    on_fail: pause
+    threshold: 0.64
+    params:
+      offset_ratio_x: 1.7
+      offset_ratio_y: 0.0
+  - id: focus_before_email
+    template: []
+    action: focus_browser
+    timeout: 8
+    retry_count: 3
+    on_fail: pause
+    params:
+      title_keywords:
+        - demo vision
+        - bieu mau demo
+  - id: type_email
+    template:
+      - demo-assets/email-label.png
+    verify_template:
+      - demo-assets/email-ready.png
+    action: type
+    input_value: email
+    timeout: 8
+    retry_count: 3
+    on_fail: pause
+    threshold: 0.64
+    params:
+      offset_ratio_x: 1.7
+      offset_ratio_y: 0.0
+  - id: focus_before_city
+    template: []
+    action: focus_browser
+    timeout: 8
+    retry_count: 3
+    on_fail: pause
+    params:
+      title_keywords:
+        - demo vision
+        - bieu mau demo
+  - id: type_city
+    template:
+      - demo-assets/city-label.png
+    verify_template:
+      - demo-assets/city-ready.png
+    action: type
+    input_value: city
+    timeout: 8
+    retry_count: 3
+    on_fail: pause
+    threshold: 0.64
+    params:
+      offset_ratio_x: 1.7
+      offset_ratio_y: 0.0
+  - id: focus_before_submit
+    template: []
+    action: focus_browser
+    timeout: 8
+    retry_count: 3
+    on_fail: pause
+    params:
+      title_keywords:
+        - demo vision
+        - bieu mau demo
+  - id: submit
+    template:
+      - demo-assets/submit-button.png
+    verify_template:
+      - demo-assets/success-badge.png
+    action: click
+    timeout: 8
+    retry_count: 2
+    on_fail: pause
+    threshold: 0.64
+  - id: extract_result
+    template:
+      - demo-assets/success-badge.png
+      - demo-assets/error-badge.png
+    verify_template:
+      - demo-assets/success-badge.png
+      - demo-assets/error-badge.png
+    action: extract_text
+    timeout: 4
+    retry_count: 1
+    on_fail: pause
+    threshold: 0.64
+    params:
+      output_key: result_status
+      status_map:
+        demo-assets/success-badge.png: success
+        demo-assets/error-badge.png: manual_override_required

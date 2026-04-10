@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vision RPA Demo Form</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
+      margin: 0;
+      padding: 32px;
+      color: #102a43;
+    }
+    .shell {
+      max-width: 720px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 18px 60px rgba(15, 23, 42, 0.18);
+    }
+    h1 { margin-top: 0; }
+    .row {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .row img {
+      width: 132px;
+      height: 40px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+    input {
+      border: 2px solid #bcccdc;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 16px;
+    }
+    button {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+    }
+    button img {
+      width: 160px;
+      height: 54px;
+    }
+    .result {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .ready {
+      display: flex;
+      gap: 10px;
+      margin: 8px 0 18px 0;
+    }
+    .ready img {
+      width: 132px;
+      height: 32px;
+      display: none;
+    }
+    .ready img.visible {
+      display: inline-block;
+    }
+    .result img {
+      width: 180px;
+      height: 48px;
+      display: none;
+    }
+    .result img.visible {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <h1>Vision-Only Demo Form</h1>
+    <p>Automation fills this page from dashboard data and reads completion state visually.</p>
+    <div class="row">
+      <img src="/static/demo-assets/name-label.png" alt="Name label" />
+      <input id="name" type="text" />
+    </div>
+    <div class="row">
+      <img src="/static/demo-assets/email-label.png" alt="Email label" />
+      <input id="email" type="email" />
+    </div>
+    <div class="row">
+      <img src="/static/demo-assets/city-label.png" alt="City label" />
+      <input id="city" type="text" />
+    </div>
+    <div class="ready">
+      <img id="nameReady" src="/static/demo-assets/name-ready.png" alt="Name ready" />
+      <img id="emailReady" src="/static/demo-assets/email-ready.png" alt="Email ready" />
+      <img id="cityReady" src="/static/demo-assets/city-ready.png" alt="City ready" />
+    </div>
+    <button id="submit" onclick="submitForm()">
+      <img src="/static/demo-assets/submit-button.png" alt="Submit" />
+    </button>
+    <div class="result">
+      <img id="successBadge" src="/static/demo-assets/success-badge.png" alt="Success" />
+      <img id="errorBadge" src="/static/demo-assets/error-badge.png" alt="Needs Review" />
+    </div>
+  </div>
+  <script>
+    function syncReadyState() {
+      document.getElementById("nameReady").classList.toggle("visible", document.getElementById("name").value.trim().length > 0);
+      document.getElementById("emailReady").classList.toggle("visible", document.getElementById("email").value.trim().length > 0);
+      document.getElementById("cityReady").classList.toggle("visible", document.getElementById("city").value.trim().length > 0);
+    }
+
+    function submitForm() {
+      const name = document.getElementById("name").value.trim();
+      const email = document.getElementById("email").value.trim();
+      const city = document.getElementById("city").value.trim();
+      const success = document.getElementById("successBadge");
+      const error = document.getElementById("errorBadge");
+
+      if (name && email && city && !email.includes("force-error")) {
+        success.classList.add("visible");
+        error.classList.remove("visible");
+      } else {
+        error.classList.add("visible");
+        success.classList.remove("visible");
+      }
+    }
+
+    ["name", "email", "city"].forEach(id => {
+      document.getElementById(id).addEventListener("input", syncReadyState);
+    });
+  </script>
+</body>
+</html>

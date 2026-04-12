@@ -1,0 +1,7 @@
+# Optional AI dependencies for enhanced perception
+# Install with: pip install -r requirements-ai.txt
+
+ultralytics>=8.2.0      # YOLO object detection
+easyocr>=1.7.0          # OCR text extraction
+torch>=2.0.0            # PyTorch (required by YOLO + OCR)
+torchvision>=0.15.0     # Vision models

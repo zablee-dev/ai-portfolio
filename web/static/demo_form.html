@@ -4,115 +4,402 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vision RPA Demo Form</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: "Segoe UI", sans-serif;
-      background: linear-gradient(135deg, #f0f4f8, #d9e2ec);
-      margin: 0;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #0B0F19;
+      background-image:
+        radial-gradient(circle at 20% 10%, rgba(99, 102, 241, 0.12), transparent 30%),
+        radial-gradient(circle at 80% 10%, rgba(6, 182, 212, 0.10), transparent 30%),
+        linear-gradient(160deg, #070b14, #0B0F19 40%, #0d1225 80%, #050810);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       padding: 32px;
-      color: #102a43;
+      color: #E5E7EB;
+      -webkit-font-smoothing: antialiased;
     }
+
     .shell {
-      max-width: 720px;
-      margin: 0 auto;
-      background: white;
-      border-radius: 24px;
-      padding: 28px;
-      box-shadow: 0 18px 60px rgba(15, 23, 42, 0.18);
+      max-width: 600px;
+      width: 100%;
+      position: relative;
     }
-    h1 { margin-top: 0; }
+
+    /* Card glow border */
+    .shell::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02));
+      pointer-events: none;
+    }
+
+    .card {
+      position: relative;
+      background: rgba(17, 24, 39, 0.90);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    /* Glass shimmer */
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(140deg, rgba(255,255,255,0.04), transparent 30%, transparent 70%, rgba(255,255,255,0.02));
+      pointer-events: none;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 8px;
+    }
+
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366F1, #06B6D4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #F3F4F6;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #6B7280;
+    }
+
+    .badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.05);
+      color: #6B7280;
+      transition: all 0.3s;
+    }
+
+    .badge.running { background: rgba(99,102,241,0.15); color: #818CF8; }
+    .badge.success { background: rgba(34,197,94,0.15); color: #22C55E; }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.06), transparent);
+      margin: 20px 0;
+    }
+
+    /* Form rows */
     .row {
       display: grid;
       grid-template-columns: 140px 1fr;
       gap: 14px;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
+
     .row img {
       width: 132px;
       height: 40px;
       object-fit: contain;
       border-radius: 10px;
+      opacity: 0.9;
     }
-    input {
-      border: 2px solid #bcccdc;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 16px;
+
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      background: rgba(0,0,0,0.25);
+      color: #E5E7EB;
+      outline: none;
+      transition: all 0.3s ease;
     }
-    button {
-      background: transparent;
-      border: 0;
-      padding: 0;
-      cursor: pointer;
+
+    input:focus {
+      border-color: rgba(99,102,241,0.5);
+      box-shadow: 0 0 0 3px rgba(99,102,241,0.12), 0 0 20px rgba(99,102,241,0.08);
+      background: rgba(13,20,36,1);
     }
-    button img {
-      width: 160px;
-      height: 54px;
-    }
-    .result {
-      margin-top: 18px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
+
+    input::placeholder { color: #4B5563; }
+
+    /* Ready indicators */
     .ready {
       display: flex;
       gap: 10px;
       margin: 8px 0 18px 0;
+      min-height: 32px;
     }
+
     .ready img {
       width: 132px;
       height: 32px;
       display: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.4s, transform 0.4s;
     }
+
     .ready img.visible {
       display: inline-block;
+      opacity: 1;
+      transform: translateY(0);
     }
+
+    /* Submit button */
+    .submit-wrap {
+      margin-top: 8px;
+    }
+
+    .submit-wrap button {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.2s, filter 0.2s;
+    }
+
+    .submit-wrap button:hover {
+      transform: scale(1.03);
+      filter: brightness(1.15);
+    }
+
+    .submit-wrap button:active {
+      transform: scale(0.98);
+    }
+
+    .submit-wrap button img {
+      width: 160px;
+      height: 54px;
+      border-radius: 14px;
+    }
+
+    /* Result badges */
+    .result {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 48px;
+    }
+
     .result img {
       width: 180px;
       height: 48px;
       display: none;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.5s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+
     .result img.visible {
       display: block;
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Success overlay animation */
+    .success-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(34,197,94,0.08), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.6s;
+      pointer-events: none;
+    }
+
+    .success-glow.visible {
+      opacity: 1;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 11px;
+      color: #374151;
+    }
+
+    /* Verified indicator (pure CSS) */
+    .verified-list {
+      display: flex;
+      gap: 12px;
+      margin: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .verified-item {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(34,197,94,0.1);
+      border: 1px solid rgba(34,197,94,0.15);
+      font-size: 12px;
+      font-weight: 500;
+      color: #22C55E;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .verified-item.visible {
+      display: flex;
+    }
+
+    .verified-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(34,197,94,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .verified-dot svg { width: 9px; height: 9px; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateX(-8px); }
+      to { opacity: 1; transform: translateX(0); }
     }
   </style>
 </head>
 <body>
   <div class="shell">
-    <h1>Vision-Only Demo Form</h1>
-    <p>Automation fills this page from dashboard data and reads completion state visually.</p>
-    <div class="row">
-      <img src="/static/demo-assets/name-label.png" alt="Name label" />
-      <input id="name" type="text" />
+    <div class="card">
+      <div class="success-glow" id="successGlow"></div>
+
+      <!-- Header -->
+      <div class="header">
+        <div class="logo">V</div>
+        <div>
+          <h1>Vision AI Demo Form</h1>
+          <div class="subtitle">RPA target — automated by computer vision</div>
+        </div>
+        <div class="badge" id="stateBadge">READY</div>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Form fields with template-matching images -->
+      <div class="row">
+        <img src="/static/demo-assets/name-label.png" alt="Name label" />
+        <input id="name" type="text" placeholder="Enter name…" />
+      </div>
+      <div class="row">
+        <img src="/static/demo-assets/email-label.png" alt="Email label" />
+        <input id="email" type="email" placeholder="Enter email…" />
+      </div>
+      <div class="row">
+        <img src="/static/demo-assets/city-label.png" alt="City label" />
+        <input id="city" type="text" placeholder="Enter city…" />
+      </div>
+
+      <!-- Verification indicators -->
+      <div class="verified-list">
+        <div class="verified-item" id="v-name">
+          <div class="verified-dot">
+            <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6L5 8.5L9.5 3.5" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          Name verified
+        </div>
+        <div class="verified-item" id="v-email">
+          <div class="verified-dot">
+            <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6L5 8.5L9.5 3.5" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          Email verified
+        </div>
+        <div class="verified-item" id="v-city">
+          <div class="verified-dot">
+            <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 6L5 8.5L9.5 3.5" stroke="#22C55E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          City verified
+        </div>
+      </div>
+
+      <!-- Legacy ready badges (needed for template matching) -->
+      <div class="ready">
+        <img id="nameReady" src="/static/demo-assets/name-ready.png" alt="Name ready" />
+        <img id="emailReady" src="/static/demo-assets/email-ready.png" alt="Email ready" />
+        <img id="cityReady" src="/static/demo-assets/city-ready.png" alt="City ready" />
+      </div>
+
+      <div class="submit-wrap">
+        <button id="submit" onclick="submitForm()">
+          <img src="/static/demo-assets/submit-button.png" alt="Submit" />
+        </button>
+      </div>
+
+      <div class="result">
+        <img id="successBadge" src="/static/demo-assets/success-badge.png" alt="Success" />
+        <img id="errorBadge" src="/static/demo-assets/error-badge.png" alt="Needs Review" />
+      </div>
     </div>
-    <div class="row">
-      <img src="/static/demo-assets/email-label.png" alt="Email label" />
-      <input id="email" type="email" />
-    </div>
-    <div class="row">
-      <img src="/static/demo-assets/city-label.png" alt="City label" />
-      <input id="city" type="text" />
-    </div>
-    <div class="ready">
-      <img id="nameReady" src="/static/demo-assets/name-ready.png" alt="Name ready" />
-      <img id="emailReady" src="/static/demo-assets/email-ready.png" alt="Email ready" />
-      <img id="cityReady" src="/static/demo-assets/city-ready.png" alt="City ready" />
-    </div>
-    <button id="submit" onclick="submitForm()">
-      <img src="/static/demo-assets/submit-button.png" alt="Submit" />
-    </button>
-    <div class="result">
-      <img id="successBadge" src="/static/demo-assets/success-badge.png" alt="Success" />
-      <img id="errorBadge" src="/static/demo-assets/error-badge.png" alt="Needs Review" />
-    </div>
+
+    <div class="footer">Vision RPA • AI Automation Platform • Pure Computer Vision</div>
   </div>
+
   <script>
     function syncReadyState() {
-      document.getElementById("nameReady").classList.toggle("visible", document.getElementById("name").value.trim().length > 0);
-      document.getElementById("emailReady").classList.toggle("visible", document.getElementById("email").value.trim().length > 0);
-      document.getElementById("cityReady").classList.toggle("visible", document.getElementById("city").value.trim().length > 0);
+      const nameVal = document.getElementById("name").value.trim();
+      const emailVal = document.getElementById("email").value.trim();
+      const cityVal = document.getElementById("city").value.trim();
+
+      // Legacy ready images (for template matching)
+      document.getElementById("nameReady").classList.toggle("visible", nameVal.length > 0);
+      document.getElementById("emailReady").classList.toggle("visible", emailVal.length > 0);
+      document.getElementById("cityReady").classList.toggle("visible", cityVal.length > 0);
+
+      // New verified badges
+      document.getElementById("v-name").classList.toggle("visible", nameVal.length > 0);
+      document.getElementById("v-email").classList.toggle("visible", emailVal.length > 0);
+      document.getElementById("v-city").classList.toggle("visible", cityVal.length > 0);
+
+      // Update badge
+      const filled = [nameVal, emailVal, cityVal].filter(v => v.length > 0).length;
+      const badge = document.getElementById("stateBadge");
+      if (filled === 0) {
+        badge.textContent = "READY";
+        badge.className = "badge";
+      } else if (filled < 3) {
+        badge.textContent = "FILLING";
+        badge.className = "badge running";
+      } else {
+        badge.textContent = "COMPLETE";
+        badge.className = "badge success";
+      }
     }
 
     function submitForm() {
@@ -121,13 +408,20 @@
       const city = document.getElementById("city").value.trim();
       const success = document.getElementById("successBadge");
       const error = document.getElementById("errorBadge");
+      const glow = document.getElementById("successGlow");
 
       if (name && email && city && !email.includes("force-error")) {
         success.classList.add("visible");
         error.classList.remove("visible");
+        glow.classList.add("visible");
+
+        const badge = document.getElementById("stateBadge");
+        badge.textContent = "SUCCESS";
+        badge.className = "badge success";
       } else {
         error.classList.add("visible");
         success.classList.remove("visible");
+        glow.classList.remove("visible");
       }
     }
 

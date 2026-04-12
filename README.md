@@ -1,175 +1,171 @@
 # 🤖 Vision RPA — AI Automation Platform
 
-> Cross-platform desktop bot sử dụng computer vision (template matching) để tự động điền form web và scrape data — điều khiển qua web dashboard, **không dùng Selenium hay browser driver**.
+> A cross-platform desktop bot that uses computer vision (template matching) to automate web form filling and data scraping — controlled through a modern web dashboard. **Zero Selenium, zero DOM access.**
 
 ---
 
-## 📋 Mục Lục
+## 📋 Table of Contents
 
-1. [Tổng quan hệ thống](#-1-tổng-quan-hệ-thống)
-2. [Yêu cầu hệ thống](#-2-yêu-cầu-hệ-thống)
-3. [Cài đặt](#-3-cài-đặt)
-4. [Khởi động](#-4-khởi-động)
-5. [Hướng dẫn sử dụng Dashboard](#-5-hướng-dẫn-sử-dụng-dashboard)
-6. [Chạy Automation thật](#-6-chạy-automation-thật---từng-bước)
-7. [Trang Demo](#-7-trang-demo-portfolio)
-8. [Tạo Workflow mới](#-8-tạo-workflow-mới-cho-website-khác)
-9. [Tạo Template Images](#-9-tạo-template-images)
-10. [Cấu trúc CSV](#-10-cấu-trúc-csv-inputoutput)
-11. [Xử lý lỗi](#-11-xử-lý-lỗi--manual-override)
+1. [System Overview](#-1-system-overview)
+2. [Prerequisites](#-2-prerequisites)
+3. [Installation](#-3-installation)
+4. [Getting Started](#-4-getting-started)
+5. [Dashboard Guide](#-5-dashboard-guide)
+6. [Running an Automation](#-6-running-an-automation---step-by-step)
+7. [Demo UI](#-7-demo-ui-portfolio)
+8. [Creating New Workflows](#-8-creating-new-workflows)
+9. [Creating Template Images](#-9-creating-template-images)
+10. [CSV Structure](#-10-csv-structure-inputoutput)
+11. [Error Handling & Manual Override](#-11-error-handling--manual-override)
 12. [API Reference](#-12-api-reference)
-13. [Cấu trúc thư mục](#-13-cấu-trúc-thư-mục)
+13. [Project Structure](#-13-project-structure)
 14. [FAQ](#-14-faq)
 
 ---
 
-## 🧠 1. Tổng Quan Hệ Thống
+## 🧠 1. System Overview
 
-### Hệ thống làm gì?
+### What does it do?
 
-Bot tự động hóa thao tác trên trình duyệt web **thật** (Chrome, Firefox, Brave, Opera) bằng cách:
+This bot automates actions on **real, installed** web browsers (Chrome, Firefox, Brave, Opera) by:
 
-1. **Chụp màn hình** máy tính (screen capture)
-2. **Tìm UI elements** (nút, input, label) bằng so khớp ảnh mẫu (template matching)
-3. **Click + Gõ text** bằng chuột/bàn phím ảo
-4. **Kiểm tra kết quả** bằng so sánh ảnh trước/sau
-5. **Xuất CSV** với dữ liệu đầu vào + đầu ra
+1. **Capturing the screen** via OS-level APIs.
+2. **Finding UI elements** (buttons, inputs, labels) using template matching.
+3. **Clicking & Typing** via virtual mouse/keyboard inputs.
+4. **Verifying results** by comparing before/after images.
+5. **Exporting CSV** containing both input and scraped output data.
 
-### Điểm đặc biệt
+### Key Features
 
-- ❌ **KHÔNG** dùng Selenium, WebDriver, Playwright, DOM access
-- ✅ **CHỈ** dùng: chụp màn hình + nhận diện ảnh + chuột/bàn phím
-- ✅ Chạy trên **Windows, Linux, macOS**
-- ✅ Hoạt động với **mọi browser** cài trên máy
+- ❌ **NO** Selenium, WebDriver, Playwright, or DOM access.
+- ✅ **ONLY** uses: Screen capture + Image recognition + OS Input.
+- ✅ Runs natively on **Windows, Linux, and macOS**.
+- ✅ Works with **any locally installed browser**.
 
-### Sơ đồ hoạt động
+### Architecture Flow
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    OPERATOR (Người dùng)                    │
+│                    OPERATOR (User)                          │
 │                                                             │
-│  1. Mở Dashboard → Nhập data (CSV hoặc Manual)             │
-│  2. Chọn Browser + Workflow → Bấm Start                    │
-│  3. Theo dõi realtime → Xử lý lỗi nếu có                  │
-│  4. Download CSV kết quả                                    │
+│  1. Open Dashboard → Input data (CSV or Manual)             │
+│  2. Select Browser + Workflow → Click Start                 │
+│  3. Monitor real-time progress → Handle errors manually     │
+│  4. Download results CSV                                    │
 └─────────────┬───────────────────────────────────────────────┘
               │ REST API + WebSocket
               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│                    BACKEND (Python FastAPI)                  │
+│                    BACKEND (Python FastAPI)                 │
 │                                                             │
-│  ┌──────────┐  ┌───────────┐  ┌──────────┐  ┌───────────┐  │
-│  │ Screen   │→ │ OpenCV    │→ │ Action   │→ │ Workflow  │  │
-│  │ Capture  │  │ Match     │  │ Engine   │  │ Engine    │  │
-│  │ (mss)    │  │ Template  │  │ click,   │  │ step FSM  │  │
-│  │          │  │ matching  │  │ type,    │  │ retry,    │  │
-│  │          │  │           │  │ verify   │  │ pause     │  │
-│  └──────────┘  └───────────┘  └──────────┘  └───────────┘  │
+│  ┌──────────┐  ┌───────────┐  ┌──────────┐  ┌───────────┐   │
+│  │ Screen   │→ │ OpenCV    │→ │ Action   │→ │ Workflow  │   │
+│  │ Capture  │  │ Match     │  │ Engine   │  │ Engine    │   │
+│  │ (mss)    │  │ Template  │  │ click,   │  │ step FSM, │   │
+│  │          │  │           │  │ type,    │  │ retry,    │   │
+│  │          │  │           │  │ verify   │  │ pause     │   │
+│  └──────────┘  └───────────┘  └──────────┘  └───────────┘   │
 │                                                             │
-│  ┌──────────┐  ┌───────────┐  ┌──────────┐                 │
-│  │ Browser  │  │ Event     │  │ CSV      │                 │
-│  │ Control  │  │ Bus       │  │ Pipeline │                 │
-│  │ (open,   │  │ (realtime │  │ (export) │                 │
-│  │  focus)  │  │  notify)  │  │          │                 │
-│  └──────────┘  └───────────┘  └──────────┘                 │
+│  ┌──────────┐  ┌───────────┐  ┌──────────┐                  │
+│  │ Browser  │  │ Event     │  │ CSV      │                  │
+│  │ Control  │  │ Bus       │  │ Pipeline │                  │
+│  │ (open,   │  │ (realtime │  │ (export) │                  │
+│  │  focus)  │  │ notify)   │  │          │                  │
+│  └──────────┘  └───────────┘  └──────────┘                  │
 └─────────────────────────────────────────────────────────────┘
               │
               ▼
 ┌─────────────────────────────────────────────────────────────┐
-│              BROWSER THẬT (Chrome/Firefox/...)               │
+│              REAL INSTALLED BROWSER (Chrome/Firefox)        │
 │                                                             │
-│  Bot nhìn màn hình → tìm nút → click → gõ text → verify   │
+│  Bot sees screen → finds element → clicks → types → verify  │
 └─────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 💻 2. Yêu Cầu Hệ Thống
+## 💻 2. Prerequisites
 
-### Bắt buộc
+### Required
 
-| Thành phần | Phiên bản | Ghi chú |
-|-----------|-----------|---------|
+| Component | Version | Role |
+|-----------|---------|------|
 | Python | 3.10+ | Backend server |
 | Node.js | 18+ | Frontend dashboard |
 | npm | 9+ | Package manager |
-| Browser | Bất kỳ | Chrome, Firefox, Brave, Opera |
+| Browser | Any | Chrome, Firefox, Brave, Opera |
 
-### Tùy chọn (nâng cao)
+### Optional (Advanced)
 
-| Thành phần | Dùng cho |
+| Component | Used for |
 |-----------|----------|
-| CUDA GPU | Tăng tốc YOLO AI detection |
-| `xdotool` | Focus window trên Linux |
+| CUDA GPU | Accelerating YOLO AI detection |
+| `xdotool` | Focusing windows on Linux |
 
 ---
 
-## 📦 3. Cài Đặt
+## 📦 3. Installation
 
-### Bước 1: Clone project
+### Step 1: Clone the repository
 
-```powershell
-cd Desktop
+```bash
 git clone <repo-url> Freelance
 cd Freelance
 ```
 
-### Bước 2: Cài đặt Backend (Python)
+### Step 2: Set up Backend (Python)
 
-```powershell
-# Tạo virtual environment
+```bash
+# Create virtual environment
 python -m venv .venv
 
-# Kích hoạt (Windows PowerShell)
+# Activate (Windows PowerShell)
 .\.venv\Scripts\Activate.ps1
 
-# Kích hoạt (Linux/Mac)
+# Activate (Linux/Mac)
 # source .venv/bin/activate
 
-# Cài dependencies chính
+# Install core dependencies
 pip install -r requirements.txt
 ```
 
-**Cài AI nâng cao (tùy chọn):**
-```powershell
+**Advanced AI Installation (optional):**
+```bash
 pip install -r requirements-ai.txt
 ```
 
-### Bước 3: Cài đặt Frontend (Next.js)
+### Step 3: Set up Frontend (Next.js)
 
-```powershell
+```bash
 cd frontend
 npm install
 cd ..
 ```
 
-### Bước 4: Tạo demo assets
+### Step 4: Generate Demo Assets
 
-```powershell
+```bash
 python scripts/generate_demo_assets.py
 ```
 
-Lệnh này tạo ra 9 ảnh template trong `templates/demo-assets/`:
-- `name-label.png`, `email-label.png`, `city-label.png` — ảnh label
-- `name-ready.png`, `email-ready.png`, `city-ready.png` — ảnh "đã nhập"
-- `submit-button.png` — ảnh nút Submit
-- `success-badge.png`, `error-badge.png` — ảnh kết quả
+This creates 9 template images in `templates/demo-assets/` used for the demo workflow (e.g., `name-label.png`, `submit-button.png`).
 
 ---
 
-## 🚀 4. Khởi Động
+## 🚀 4. Getting Started
 
-**Mở 2 terminal riêng biệt:**
+**Open 2 separate terminal windows:**
 
 ### Terminal 1 — Backend
 
 ```powershell
+# Windows
 cd Freelance
 .\.venv\Scripts\Activate.ps1
 python main.py
 ```
 
-Kết quả:
+Result:
 ```
 INFO:     Uvicorn running on http://127.0.0.1:8000
 ```
@@ -177,602 +173,332 @@ INFO:     Uvicorn running on http://127.0.0.1:8000
 ### Terminal 2 — Frontend
 
 ```powershell
-cd Freelance\frontend
+cd Freelance/frontend
 npm run dev
 ```
 
-Kết quả:
+Result:
 ```
 ▲ Next.js 16.2.3 (Turbopack)
 - Local: http://localhost:3000
-✓ Ready in 420ms
 ```
 
-### Xác nhận hoạt động
+### Verify Status
 
-| URL | Phải thấy |
-|-----|-----------|
-| `http://127.0.0.1:8000` | Trang web backend (có thể hiện JSON) |
-| `http://127.0.0.1:8000/demo/form` | Form demo (trang web mà bot sẽ điền) |
-| `http://localhost:3000` | Dashboard chính (dark mode, sidebar) |
-| `http://localhost:3000/demo` | Trang demo animation |
+| URL | Expected View |
+|-----|---------------|
+| `http://127.0.0.1:8000` | Backend health check / legacy UI |
+| `http://127.0.0.1:8000/demo/form` | Target Demo Form (the bot fills this) |
+| `http://localhost:3000` | Main SaaS Dashboard |
+| `http://localhost:3000/demo` | Portfolio Demo Animation UI |
 
 ---
 
-## 🖥️ 5. Hướng Dẫn Sử Dụng Dashboard
+## 🖥️ 5. Dashboard Guide
 
-Mở trình duyệt → vào **http://localhost:3000**
+Open your browser and navigate to **http://localhost:3000**
 
-### 5.1 Giao diện chính
+### 5.1 Main Interface Overview
 
 ```
 ┌──────┬─────────────────────────────────────────┬──────────────┐
 │      │                                         │              │
 │  S   │        LIVE SCREEN VIEW                 │   EVENT      │
-│  I   │   (Xem màn hình realtime)               │   TIMELINE   │
+│  I   │   (Real-time screen stream)             │   TIMELINE   │
 │  D   │                                         │              │
-│  E   ├────────────────────┬────────────────────┤  (Log sự     │
-│  B   │                    │                    │   kiện       │
-│  A   │   METRICS PANEL    │   CONTROL PANEL    │   realtime)  │
-│  R   │  (Thống kê)        │  (Điều khiển)      │              │
+│  E   ├────────────────────┬────────────────────┤  (Real-time  │
+│  B   │                    │                    │   step       │
+│  A   │   METRICS PANEL    │   CONTROL PANEL    │   logs)      │
+│  R   │  (Live stats)      │  (Config & Start)  │              │
 │      │                    │                    │              │
 └──────┴────────────────────┴────────────────────┴──────────────┘
 ```
 
-### 5.2 Sidebar (thanh bên trái)
+### 5.2 Sidebar Navigation
 
-3 nút chuyển trang:
+| Icon | Route | Purpose |
+|------|-------|---------|
+| ⚡ | **Dashboard** | Main control center |
+| ▶️ | **Replay** | Review past automation runs |
+| 🧪 | **Debug** | Inspect step failures, frames, and AI vision scores |
 
-| Icon | Trang | Chức năng |
-|------|-------|-----------|
-| ⚡ | **Dashboard** | Màn hình điều khiển chính |
-| ▶️ | **Replay** | Xem lại automation đã chạy (timeline + frames) |
-| 🧪 | **Debug** | Kiểm tra chi tiết từng step (before/after + scores) |
+Under the sidebar:
+- 🟢 **Green light** = WebSocket Connected
+- 🔴 **Red light** = Backend disconnected
 
-Phía dưới sidebar:
-- 🟢 **Đèn xanh** = Backend đang kết nối
-- 🔴 **Đèn đỏ** = Mất kết nối backend
+### 5.3 Metrics Panel
 
-### 5.3 Metrics Panel — Bảng thống kê
-
-| Chỉ số | Ý nghĩa |
+| Metric | Meaning |
 |--------|---------|
-| **Total Inputs** | Tổng số dòng dữ liệu đã nạp (từ CSV hoặc Manual) |
-| **Completed** | Số automation đã hoàn thành thành công |
-| **Success Rate** | Tỷ lệ thành công (%) |
-| **Failed Steps** | Tổng số bước bị lỗi |
-| **Retries** | Tổng số lần retry (thử lại) |
-| **Current Step** | Step đang thực thi (vd: "type_name") |
+| **Total Inputs** | Total loaded data rows (via CSV or manual entry) |
+| **Completed** | Successfully finished runs |
+| **Success Rate** | Completion percentage |
+| **Failed Steps** | Number of individual steps that failed |
+| **Retries** | Auto-retries triggered during the run |
+| **Current Step** | The exact action the bot is currently taking |
 
-Badge trạng thái hệ thống:
-- ⚪ **IDLE** — Chờ, chưa làm gì
-- 🔵 **RUNNING** — Đang chạy automation
-- 🟢 **DONE** — Hoàn thành
-- 🟡 **WAIT_MANUAL** — Đang chờ operator xử lý thủ công
-- 🔴 **ERROR** — Gặp lỗi
+Status Badges:
+- ⚪ **IDLE** — Waiting to start
+- 🔵 **RUNNING** — Automation in progress
+- 🟢 **DONE** — Finished
+- 🟡 **WAIT_MANUAL** — Bot paused, waiting for operator override
+- 🔴 **ERROR** — Automation failed
 
-### 5.4 Control Panel — Bảng điều khiển
+### 5.4 Control Panel
 
-#### A. Chọn Browser + Workflow
+#### A. Configure Run
+- **Browser**: Dropdown showing detected local browsers (Chrome, Firefox, etc.)
+- **Workflow**: Dropdown listing `.yaml` files from the `workflows/` directory.
 
-```
-┌─────────────────────┬─────────────────────┐
-│ Browser             │ Workflow            │
-│ ┌─────────────────┐ │ ┌─────────────────┐ │
-│ │ chrome       ▼  │ │ │ demo_form    ▼  │ │
-│ └─────────────────┘ │ └─────────────────┘ │
-└─────────────────────┴─────────────────────┘
-```
+#### B. Data Intake
+**Option 1: CSV Intake**
+- Click "Choose File" → select a `.csv`.
+- The CSV must have headers matching the workflow `input_value` bindings.
 
-- **Browser**: Dropdown liệt kê browser có trên máy (chrome, firefox, brave, opera)
-- **Workflow**: Dropdown liệt kê file `.yaml` trong thư mục `workflows/`
+**Option 2: Manual Input**
+- Fill in fields manually (e.g., Name, Email, City) and click "Add Row".
 
-#### B. Nạp dữ liệu (2 cách)
+#### C. Actions
 
-**Cách 1: Upload CSV**
-```
-┌── CSV Intake ──────────────────────────────┐
-│  [Choose File]  demo_input.csv             │
-│  ✅ 2 rows loaded                          │
-└────────────────────────────────────────────┘
-```
-- Bấm "Choose File" → chọn file `.csv`
-- File CSV cần có header: `name,email,city`
-- Hiện số dòng đã load
+| Button | When to use | Action |
+|--------|-------------|--------|
+| **▶ Start Run** | After loading data | Starts the automation locally |
+| **⏸ Pause** | During running | Pauses execution |
+| **▶ Resume** | When paused | Resumes execution |
+| **⚡ Override** | Error state (`WAIT_MANUAL`) | Instructs the bot to skip to the next step |
+| **↓ Download CSV** | After completion | Downloads output report |
 
-**Cách 2: Nhập thủ công**
-```
-┌── Manual Input ────────────────────────────┐
-│  [  Name  ] [  Email  ] [  City  ]         │
-│  [ Add Row ]                               │
-└────────────────────────────────────────────┘
-```
-- Điền thông tin → bấm "Add Row"
-- Có thể add nhiều row
+### 5.5 Event Timeline
 
-#### C. Nút điều khiển
-
-| Nút | Khi nào dùng | Tác dụng |
-|-----|-------------|----------|
-| **▶ Start Run** | Sau khi nạp data | Bắt đầu chạy automation |
-| **⏸ Pause** | Khi đang chạy | Tạm dừng automation |
-| **▶ Resume** | Khi đang pause | Tiếp tục chạy |
-| **⚡ Override** | Khi lỗi (WAIT_MANUAL) | Bỏ qua bước lỗi, chạy tiếp |
-| **↓ Download CSV** | Sau khi chạy xong | Tải file CSV kết quả |
-
-### 5.5 Event Timeline — Log sự kiện
-
-```
-┌── EVENT STREAM ────────────────────────────┐
-│  🔍 [ Filter events... ]                  │
-│                                            │
-│  🟢 step_completed  type_name    120ms     │
-│  🟢 step_completed  type_email   95ms      │
-│  🔵 step_started    type_city             │
-│  🔴 step_failed     submit      timeout   │
-│  🟡 state_changed   WAIT_MANUAL           │
-│                                            │
-│  Click vào event → xem JSON payload        │
-└────────────────────────────────────────────┘
-```
-
-- Cập nhật realtime qua WebSocket
-- Filter tìm kiếm event
-- Click event → expand xem chi tiết
+- Provides a live, real-time WebSocket feed of workflow execution events.
+- Events are color-coded (🟢 Success, 🔴 Error, 🔵 Active).
+- You can click any event block to view the raw JSON payload.
 
 ### 5.6 Live Screen View
 
-- Stream MJPEG — xem màn hình máy tính đang làm gì
-- Overlay detection boxes khi tìm thấy UI element
-- Hiện tên step đang chạy
+- Streams the machine's desktop via an MJPEG feed.
+- Overlays bounding boxes when the Vision Engine detects elements.
 
 ---
 
-## ▶️ 6. Chạy Automation Thật — Từng Bước
+## ▶️ 6. Running an Automation - Step-by-Step
 
-### Bước 1: Đảm bảo cả 2 server đang chạy
-
-```
-Terminal 1: python main.py          → http://127.0.0.1:8000 ✅
-Terminal 2: npm run dev (frontend)  → http://localhost:3000 ✅
-```
-
-### Bước 2: Mở Dashboard
-
-Mở trình duyệt → `http://localhost:3000`
-
-### Bước 3: Chọn Browser
-
-Dropdown "Browser" → chọn `chrome` (hoặc browser bạn muốn)
-
-### Bước 4: Chọn Workflow
-
-Dropdown "Workflow" → chọn `demo_form` (workflow mẫu)
-
-### Bước 5: Nạp dữ liệu
-
-**Option A — CSV file:**
-- Bấm "Choose File" → chọn `examples/input/demo_input.csv`
-- Hiện "2 rows loaded"
-
-**Option B — Manual:**
-- Nhập Name: `Nguyen Van A`
-- Nhập Email: `a@example.com`
-- Nhập City: `Ha Noi`
-- Bấm "Add Row"
-
-### Bước 6: Bấm "▶ Start Run"
-
-Hệ thống sẽ tự động:
+### Step 1: Ensure services are running
 
 ```
-1. 🌐 Mở Chrome → truy cập http://127.0.0.1:8000/demo/form
-2. 🔍 Chờ form load (tìm ảnh name-label.png)
-3. 👁️ Tìm label "Name" trên màn hình
-4. 🖱️ Click vào ô input bên cạnh
-5. ⌨️ Gõ tên (vd: "Nguyen Van A")
-6. ✅ Kiểm tra đã gõ đúng
-7. 👁️ Tìm label "Email" → Click → Gõ → Verify
-8. 👁️ Tìm label "City" → Click → Gõ → Verify
-9. 🖱️ Tìm nút Submit → Click
-10. ✅ Kiểm tra badge "Success" xuất hiện
-11. 📊 Ghi kết quả vào CSV
-12. 🔄 Lặp lại cho row tiếp theo
+Backend: http://127.0.0.1:8000
+Frontend: http://localhost:3000
 ```
 
-### Bước 7: Theo dõi
+### Step 2: Open Dashboard
 
-- **Live Screen View**: Xem bot đang làm gì
-- **Event Timeline**: Xem log step-by-step
-- **Metrics**: Xem tiến độ (1/2 completed, v.v.)
+Go to `http://localhost:3000`
 
-### Bước 8: Xử lý lỗi (nếu có)
+### Step 3: Setup
 
-Nếu bot không tìm thấy element:
-1. Trạng thái chuyển → **WAIT_MANUAL**
-2. Event Timeline hiện 🔴 lỗi
-3. **Bạn tự thao tác thủ công** trên browser để hoàn thành bước đó
-4. Quay lại Dashboard → bấm **"⚡ Override"**
-5. Bot tiếp tục từ bước tiếp theo
+- Select **Chrome** (or preferred installed browser).
+- Select **`demo_form`** as Workflow.
 
-### Bước 9: Tải kết quả
+### Step 4: Load Data
 
-Sau khi chạy xong (trạng thái DONE):
-- Bấm **"↓ Download CSV"**
-- File `automation_output.csv` được tải về
+- Under **CSV Intake**, click "Choose File" and select `examples/input/demo_input.csv`.
+
+### Step 5: Start
+
+- Click **"▶ Start Run"**.
+
+### Step 6: Watch the Bot
+
+The bot will strictly perform the following:
+1. Open Chrome and navigate to `http://127.0.0.1:8000/demo/form`
+2. Search for the `name-label.png` on the screen.
+3. Calculate the input box coordinates, move mouse, and click.
+4. Type the "Name" value from the CSV via pyAutoGUI.
+5. Verify the field visually before moving to "Email" and "City".
+6. Locate the `submit-button.png` and click.
+7. Verify the `success-badge.png`.
+8. Write the scraped result to the output pipeline.
+9. Loop.
+
+### Step 7: Handle Errors
+
+If the bot fails to find an element:
+- The system state changes to **`WAIT_MANUAL`**.
+- The Timeline shows a 🔴 error block.
+- **You (the operator)** grab the mouse, complete the action on the browser manully.
+- Switch back to the dashboard and press **"⚡ Override"**.
+- The bot assumes the step is done and proceeds forward.
+
+### Step 8: Download Result
+
+- Click **"↓ Download CSV"** to get your combined input and scraped output CSV.
 
 ---
 
-## 🎬 7. Trang Demo (Portfolio)
+## 🎬 7. Demo UI (Portfolio)
 
-URL: **http://localhost:3000/demo**
+View at: **http://localhost:3000/demo**
 
-Trang này **giả lập** animation automation — **KHÔNG cần backend**, dùng để demo cho recruiter/client.
-
-### Cách dùng:
-1. Mở `localhost:3000/demo`
-2. Bấm **"Run Automation →"**
-3. Xem animation:
-   - 🔵 Cursor AI di chuyển tới từng field
-   - ⌨️ Tự gõ text character-by-character
-   - ✅ Badge "Verified" hiện lên
-   - 📋 AI Activity Panel cập nhật realtime
-4. Kết thúc → **"Automation Completed"** + thống kê
-5. Bấm **"Run Again"** để chạy lại
+This page is an interactive, animated simulation built to showcase the platform's potential to recruiters or clients.
+- It doesn't use the Python backend.
+- Highly polished with Framer Motion animations.
+- Simulates bot cursor movements, typing delays, and real-time AI logging.
 
 ---
 
-## 📝 8. Tạo Workflow Mới (Cho Website Khác)
+## 📝 8. Creating New Workflows
 
-Tạo file `.yaml` trong thư mục `workflows/`. Ví dụ `workflows/my_site.yaml`:
+Create a new file in the `workflows/` directory, e.g., `workflows/target_website.yaml`:
 
 ```yaml
-id: my_site_form
-name: "My Website Automation"
-description: "Điền form trên website XYZ"
-target_url: https://example.com/form
+id: custom_workflow
+name: "Custom Website Automation"
+description: "Fill a custom SaaS form"
+target_url: https://targetwebsite.com/form
 output_columns:
   - result_status
 
 steps:
-  # Bước 1: Mở browser
   - id: launch
     action: launch_browser
     timeout: 8
 
-  # Bước 2: Focus browser window
   - id: focus
     action: focus_browser
     timeout: 8
-    retry_count: 3
 
-  # Bước 3: Chờ form load (tìm ảnh nào đó trên trang)
-  - id: wait_form
-    action: wait_for
-    template: [my-site/form-loaded.png]
-    verify_template: [my-site/form-loaded.png]
-    timeout: 15
-    threshold: 0.7
-
-  # Bước 4: Gõ vào field Name
   - id: type_name
     action: type
-    template: [my-site/name-label.png]    # Ảnh label "Name" trên web
-    verify_template: [my-site/name-filled.png]  # Ảnh sau khi đã nhập
-    input_value: name                      # Lấy từ cột "name" trong CSV
+    template: [custom/name-icon.png]     # Visual anchor to search
+    verify_template: [custom/name-filled.png] # Visual check after typing
+    input_value: name                    # Maps to CSV column 'name'
     timeout: 8
-    retry_count: 3
     threshold: 0.7
     params:
-      offset_ratio_x: 1.5    # Click sang phải 1.5 lần width (vào ô input)
-      offset_ratio_y: 0.0
+      offset_ratio_x: 1.5                # Clicks to the right of the anchor
 
-  # Bước 5: Click nút Submit
   - id: submit
     action: click
-    template: [my-site/submit-btn.png]
-    verify_template: [my-site/success-msg.png]
+    template: [custom/submit.png]
     timeout: 8
-    threshold: 0.7
-
-  # Bước 6: Đọc kết quả
-  - id: extract
-    action: extract_text
-    template: [my-site/success-msg.png, my-site/error-msg.png]
-    verify_template: [my-site/success-msg.png, my-site/error-msg.png]
-    timeout: 4
-    params:
-      output_key: result_status
-      status_map:
-        my-site/success-msg.png: "success"
-        my-site/error-msg.png: "failed"
 ```
 
-### Các action có sẵn:
+### Available Actions
 
-| Action | Mô tả | Cần template? |
-|--------|--------|---------------|
-| `launch_browser` | Mở browser + truy cập target_url | Không |
-| `focus_browser` | Focus vào cửa sổ browser | Không |
-| `wait_for` | Chờ cho đến khi template xuất hiện | Có |
-| `click` | Tìm template → click vào đó | Có |
-| `type` | Tìm template → click bên cạnh → gõ text | Có |
-| `scroll` | Cuộn trang | Không |
-| `hotkey` | Nhấn tổ hợp phím (Ctrl+A, v.v.) | Không |
-| `extract_text` | Đọc trạng thái bằng template matching | Có |
-
-### Params quan trọng:
-
-| Param | Mô tả | Mặc định |
-|-------|--------|---------|
-| `threshold` | Độ chính xác template matching (0.0 → 1.0) | 0.82 |
-| `timeout` | Thời gian chờ tối đa (giây) | 10 |
-| `retry_count` | Số lần thử lại | 3 |
-| `on_fail` | Hành vi khi lỗi: `pause`, `skip`, `abort` | pause |
-| `offset_ratio_x` | Dịch click sang phải bao nhiêu lần width | 0.0 |
-| `offset_ratio_y` | Dịch click xuống bao nhiêu lần height | 0.0 |
+| Action | Description | Requires Template? |
+|--------|-------------|--------------------|
+| `launch_browser` | Opens target_url in local browser | No |
+| `focus_browser` | Brings browser window to front | No |
+| `wait_for` | Halts execution until image is found | Yes |
+| `click` | Locates image and clicks it | Yes |
+| `type` | Locates image, clicks nearby, types value | Yes |
+| `scroll` | Scrolls the mouse wheel | No |
+| `extract_text` | Maps visual badges to text output | Yes |
 
 ---
 
-## 📸 9. Tạo Template Images
+## 📸 9. Creating Template Images
 
-Template là ảnh chụp một phần nhỏ của màn hình — dùng để bot nhận diện UI element.
+Templates are cropped images the Vision Engine looks for.
 
-### Quy trình:
+1. Zoom to 100% on the target website.
+2. Snipping Tool / Screenshot the exact target area (e.g. just the word "Submit").
+3. Save as `.png` inside `templates/<workflow-name>/`.
 
-1. **Mở target website** trên browser
-2. **Chụp màn hình** (Win+Shift+S trên Windows)
-3. **Cắt đúng phần** cần nhận diện (vd: chỉ chữ "Name", không lấy thừa)
-4. **Lưu vào** `templates/<tên-workflow>/`
-
-### Ví dụ:
-
-```
-Trang web thật:          Ảnh bạn chụp + cắt:
-                          
-┌──────────────────┐     ┌──────────┐
-│ Name: [________] │ →   │   Name   │  ← name-label.png (chỉ chữ "Name")
-│ Email:[________] │     └──────────┘
-│ [  Submit  ]     │     ┌──────────┐
-└──────────────────┘     │  Submit  │  ← submit-btn.png (chỉ nút Submit)
-                         └──────────┘
-```
-
-### Tips chụp template tốt:
-
-| ✅ Nên | ❌ Không nên |
-|--------|-------------|
-| Chụp chỉ text/icon cần thiết | Chụp cả vùng lớn xung quanh |
-| Chụp ở zoom 100% | Chụp ở zoom khác 100% |
-| Nền phải consistent | Chụp phần có animation/thay đổi |
-| Kích thước 50-200px | Quá nhỏ (<20px) hoặc quá lớn (>500px) |
-| File PNG, không nén | File JPEG bị nén mất chi tiết |
-
-### Cấu trúc thư mục template:
-
-```
-templates/
-├── demo-assets/          ← Cho workflow demo_form
-│   ├── name-label.png
-│   ├── email-label.png
-│   ├── city-label.png
-│   ├── submit-button.png
-│   ├── success-badge.png
-│   └── ...
-├── my-site/              ← Cho workflow riêng
-│   ├── login-btn.png
-│   ├── username-field.png
-│   └── ...
-```
+**Best Practices:**
+- ✅ Use lossless `.png`.
+- ✅ Only crop the unique identifying region (e.g. the icon and text).
+- ❌ Do not include the white space around it.
+- ❌ Do not capture dynamic animations or hover states.
 
 ---
 
-## 📊 10. Cấu Trúc CSV (Input/Output)
+## 📊 10. CSV Structure (Input/Output)
 
-### Input CSV (operator cung cấp):
-
+### Input CSV (Operator provides)
 ```csv
 name,email,city
 Alice Example,alice@example.com,Bangkok
-Bob Test,bob@test.com,Ha Noi
-Charlie Demo,charlie@demo.com,Da Nang
 ```
+*Headers must match the `input_value` fields in the YAML workflow.*
 
-- Header phải khớp với `input_value` trong workflow YAML
-- Mỗi dòng = 1 lần automation
-
-### Output CSV (bot tạo ra):
-
+### Output CSV (Bot generates)
 ```csv
 name,email,city,result_status,error
 Alice Example,alice@example.com,Bangkok,success,
-Bob Test,bob@test.com,Ha Noi,success,
-Charlie Demo,charlie@demo.com,Da Nang,manual_override_required,extract_visual_state_not_found
 ```
-
-- Các cột input ở đầu (name, email, city)
-- Các cột output ở sau (result_status)
-- Cột `error` ghi lỗi nếu có
 
 ---
 
-## ⚠️ 11. Xử Lý Lỗi & Manual Override
+## ⚠️ 11. Error Handling & Manual Override
 
-### Khi bot gặp lỗi:
+If an error occurs (e.g., `target_not_found`):
 
-```
-Bot đang chạy step "type_email"
-        │
-        ▼
-Không tìm thấy template "email-label.png"
-        │
-        ▼
-Retry 3 lần → vẫn fail
-        │
-        ▼
-Trạng thái → WAIT_MANUAL
-        │
-        ▼
-Dashboard hiện 🔴 notification
-        │
-        ▼
-┌──────────────────────────────────────────┐
-│  Operator nhìn event log:                │
-│  🔴 step_failed: type_email              │
-│     error: target_not_found              │
-│     screenshot: artifacts/error.png      │
-│                                          │
-│  → Operator mở browser                  │
-│  → Tự tay gõ email vào                  │
-│  → Quay lại Dashboard                   │
-│  → Bấm "⚡ Override"                     │
-│                                          │
-│  Bot tiếp tục từ step tiếp theo          │
-└──────────────────────────────────────────┘
-```
-
-### Các loại lỗi thường gặp:
-
-| Lỗi | Nguyên nhân | Cách sửa |
-|-----|-------------|----------|
-| `target_not_found` | Template không match | Chụp lại template ở đúng zoom/resolution |
-| `verification_failed` | Click/type xong nhưng verify fail | Chụp lại verify template |
-| `browser_window_not_found` | Không focus được browser | Mở browser thủ công, bấm Override |
-| `wait_condition_not_met` | Trang chưa load xong | Tăng timeout trong workflow YAML |
-| `workflow_timeout` | Vượt quá thời gian tổng | Tăng `max_duration` trong workflow |
+1. The workflow engine will try up to `retry_count`.
+2. It captures an error screenshot to `artifacts/`.
+3. If failure persists, it enters the **`WAIT_MANUAL`** state.
+4. The dashboard is alerted.
+5. The operator performs the missing step in the actual browser.
+6. The operator clicks **"Override"**.
+7. The state changes back to `RUNNING` and execution resumes from the subsequent step.
 
 ---
 
 ## 🔌 12. API Reference
 
-Backend chạy tại `http://127.0.0.1:8000`
+The FastAPI backend runs on `http://127.0.0.1:8000`.
 
-### Endpoints chính:
-
-| Method | URL | Mô tả |
-|--------|-----|-------|
-| GET | `/api/browsers` | Danh sách browser có sẵn |
-| GET | `/api/workflows` | Danh sách workflow có sẵn |
-| POST | `/api/upload-csv` | Upload file CSV |
-| POST | `/api/manual-input` | Nhập data thủ công |
-| POST | `/api/start` | Bắt đầu automation |
-| POST | `/api/pause` | Tạm dừng |
-| POST | `/api/resume` | Tiếp tục |
-| POST | `/api/manual-override` | Bỏ qua lỗi, chạy tiếp |
-| GET | `/api/output` | Download CSV kết quả |
-| GET | `/api/metrics` | Lấy thống kê realtime |
-| GET | `/api/events/history` | Lịch sử events |
-| GET | `/api/stream` | MJPEG live screen stream |
-| GET | `/api/traces` | Danh sách traces (replay) |
-| GET | `/api/traces/{id}` | Chi tiết 1 trace |
-| GET | `/api/system` | Thông tin hệ thống |
-| WS | `/ws` | WebSocket realtime events |
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/browsers` | List installed browsers |
+| GET | `/api/workflows` | List available `.yaml` workflows |
+| POST | `/api/upload-csv` | Stream CSV into pipeline |
+| POST | `/api/manual-input` | Add manual row to pipeline |
+| POST | `/api/start` | Trigger workflow engine |
+| POST | `/api/pause` | Pause execution |
+| POST | `/api/resume` | Resume execution |
+| POST | `/api/manual-override` | Override current error state |
+| GET | `/api/output` | Download generated CSV artifacts |
+| GET | `/api/metrics` | Fetch real-time run stats |
+| WS | `/ws` | Real-time event WebSocket connection |
+| GET | `/api/stream` | Multi-part boundary MJPEG stream |
 
 ---
 
-## 📂 13. Cấu Trúc Thư Mục
+## 📂 13. Project Structure
 
 ```
 Freelance/
-├── main.py                    ← Entry point (python main.py)
-├── requirements.txt           ← Dependencies chính
-├── requirements-ai.txt        ← Dependencies AI (tùy chọn)
-│
-├── templates/                 ← Ảnh template cho vision matching
-│   └── demo-assets/           ← Templates cho demo workflow
-│
-├── workflows/                 ← File YAML định nghĩa automation
-│   └── demo_form.yaml         ← Workflow mẫu
-│
-├── examples/                  ← File mẫu
-│   └── input/
-│       └── demo_input.csv     ← CSV mẫu
-│
-├── artifacts/                 ← Output: CSV kết quả, error screenshots
-├── traces/                    ← Dữ liệu replay (frames + JSON)
-│
-├── vision_rpa/                ← Source code backend
-│   ├── config.py              ← Cấu hình paths
-│   ├── service.py             ← Service chính (kết nối mọi thứ)
-│   ├── vision/                ← OpenCV template matching engine
-│   ├── perception/            ← AI perception (YOLO + OCR + fusion)
-│   ├── actions/               ← Click, type, verify, retry
-│   ├── workflow/              ← FSM workflow engine
-│   ├── capture/               ← Screen capture + MJPEG stream
-│   ├── browser/               ← OS-level browser control
-│   ├── platform/              ← Cross-platform adapters
-│   ├── dashboard/             ← FastAPI REST + WebSocket API
-│   ├── data/                  ← CSV pipeline
-│   └── core/                  ← Events, logging, tracing
-│
-├── frontend/                  ← Next.js dashboard
-│   └── src/
-│       ├── app/
-│       │   ├── page.tsx       ← Dashboard chính
-│       │   └── demo/
-│       │       └── page.tsx   ← Trang demo animation
-│       ├── components/
-│       │   ├── layout/        ← Sidebar
-│       │   ├── dashboard/     ← LiveView, Metrics, Events, Controls
-│       │   └── demo/          ← FloatingInput, Cursor, Success
-│       ├── lib/               ← API client, types
-│       ├── stores/            ← Zustand state management
-│       └── hooks/             ← WebSocket hook
-│
-├── web/                       ← Static files served by FastAPI
-│   └── static/
-│       └── demo_form.html     ← Form HTML mà bot sẽ điền
-│
-└── scripts/                   ← Utility scripts
-    └── generate_demo_assets.py
+├── main.py                    ← Backend entry point
+├── requirements.txt           
+├── templates/                 ← Reference PNG images for vision matcher
+├── workflows/                 ← YAML instructions
+├── artifacts/                 ← CSV outputs and error frames
+├── traces/                    ← Saved run data for Replay system
+├── vision_rpa/                ← Core Python logic
+│   ├── vision/                ← OpenCV matching
+│   ├── perception/            ← AI providers (YOLO, OCR, Fusion)
+│   ├── actions/               ← State machine wrappers (click, type)
+│   ├── workflow/              ← Flow orchestrator and retry logic
+│   ├── core/                  ← Custom Event Bus and Logger
+│   ├── capture/               ← Cross-platform screenshotting / MJPEG
+│   └── dashboard/             ← FastAPI App + WebSocket controllers
+└── frontend/                  ← Next.js 16 UI
+    └── src/app/               ← Pages (Dashboard, Demo)
 ```
 
 ---
 
 ## ❓ 14. FAQ
 
-### Q: Bot có cần mở camera không?
-**A: Không.** Bot chụp màn hình máy tính (screen capture), không dùng webcam.
+**Q: Do you need a webcam?**  
+**A:** No. The system takes screenshots of your computer desktop directly via OS APIs. "Computer Vision" here implies analyzing the pixels on your screen.
 
-### Q: Bot có dùng Selenium không?
-**A: Không.** Hoàn toàn dùng OpenCV template matching + PyAutoGUI. Không có DOM access.
+**Q: Are there hidden Selenium integrations?**  
+**A:** None. The core functionality relies purely on spatial location returned by OpenCV matching and executing Python's OS input APIs (`pyautogui`, `keyboard`) at those exact coordinates.
 
-### Q: Chạy được trên Mac/Linux không?
-**A: Có.** Code detect OS tự động, dùng adapter phù hợp cho mỗi platform:
-- Windows: `pygetwindow`
-- Linux: `xdotool` (cần cài)
-- macOS: `osascript` (có sẵn)
+**Q: Does this work on macOS / Linux?**  
+**A:** Yes. The `browser/controller.py` dynamically handles OS-specific focus commands using `osascript` (macOS), `xdotool` (Linux), and `pygetwindow` (Windows). 
 
-### Q: Nếu website thay đổi giao diện thì sao?
-**A:** Chụp lại ảnh template mới, thay vào thư mục `templates/`. Hoặc bật YOLO AI detection (cài `requirements-ai.txt`).
-
-### Q: Threshold bao nhiêu là tốt?
-**A:**
-- `0.9+` = Rất chính xác, nhưng dễ miss
-- `0.7-0.85` = Cân bằng (khuyến nghị)
-- `<0.6` = Dễ false positive
-
-### Q: Bot có thể chạy nhiều browser cùng lúc không?
-**A: Không.** Mỗi lần chạy 1 browser, 1 workflow. Bot điều khiển chuột/bàn phím thật nên không thể chạy song song.
-
-### Q: Tại sao bot dừng ở WAIT_MANUAL?
-**A:** Bot gặp lỗi (không tìm thấy element, timeout, v.v.). Bạn cần:
-1. Tự thao tác thủ công trên browser
-2. Bấm "⚡ Override" trên Dashboard
-3. Bot sẽ tiếp tục
-
-### Q: File CSV output ở đâu?
-**A:** `artifacts/automation_output.csv`. Hoặc bấm "↓ Download CSV" trên Dashboard.
-
-### Q: Làm sao chạy demo nhanh?
-**A:**
-```powershell
-# Terminal 1
-python main.py
-
-# Terminal 2
-cd frontend
-npm run dev
-
-# Mở browser → localhost:3000/demo → bấm "Run Automation"
-```
+**Q: What if the website dramatically redesigns?**  
+**A:** The templates will fail. You simply re-crop the buttons into the `templates/` folder. This takes seconds compared to inspecting the DOM to rewrite brittle XPath selectors. Advanced YOLO fallback is also built-in for minor layout shifts.

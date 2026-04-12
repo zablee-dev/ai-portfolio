@@ -42,3 +42,6 @@ frontend/.env.production.local
 # OS
 .DS_Store
 Thumbs.db
+
+# Local manual
+README_vi.md

@@ -12,7 +12,7 @@
 4. [Getting Started](#-4-getting-started)
 5. [Dashboard Guide](#-5-dashboard-guide)
 6. [Running an Automation](#-6-running-an-automation---step-by-step)
-7. [Demo UI](#-7-demo-ui-portfolio)
+7. [Demo UI](#-7-demo-ui-visionrpa)
 8. [Creating New Workflows](#-8-creating-new-workflows)
 9. [Creating Template Images](#-9-creating-template-images)
 10. [CSV Structure](#-10-csv-structure-inputoutput)
@@ -335,7 +335,7 @@ If the bot fails to find an element:
 
 ---
 
-## 🎬 7. Demo UI (Portfolio)
+## 🎬 7. Demo UI (VisionRPA)
 
 View at: **http://localhost:3000/demo**
 
